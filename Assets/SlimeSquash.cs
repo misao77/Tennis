@@ -10,6 +10,10 @@ public class SlimeSquash : MonoBehaviour
     {
         originalScale = transform.localScale;
         rb = GetComponent<Rigidbody>();
+
+        //スライムの色変更
+        Renderer renderer = GetComponent<Renderer>();
+        renderer.material.color = new Color(0.3f, 0.7f, 1.0f);
     }
 
     void OnCollisionEnter(Collision collision)
@@ -24,11 +28,18 @@ public class SlimeSquash : MonoBehaviour
             rb.isKinematic = true;
 
             // ベチャッ！
-            transform.localScale = new Vector3(
-                originalScale.x * 1.4f,
-                originalScale.y * 0.6f,
-                originalScale.z * 1.4f
+            Vector3 targetScale = new Vector3(
+                originalScale.x * 1.7f,
+                originalScale.y * 0.4f,
+                originalScale.z * 1.7f
             );
+
+            //球体潰す
+            transform.localScale = targetScale;
+
+            //潰れた文だけ下に移動する
+            float offsetY = (originalScale.y - targetScale.y) * 0.5f;
+            transform.position -= new Vector3(0, offsetY, 0);
         }
     }
 }
