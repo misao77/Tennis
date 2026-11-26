@@ -25,9 +25,9 @@ public class SlimeSquash : MonoBehaviour
 
             // ベチャッ！
             transform.localScale = new Vector3(
-                originalScale.x * 1.25f,
-originalScale.y * 0.75f,
-originalScale.z * 1.25f
+                originalScale.x * 1.4f,
+                originalScale.y * 0.6f,
+                originalScale.z * 1.4f
             );
         }
     }
