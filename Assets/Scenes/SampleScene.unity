@@ -558,7 +558,6 @@ GameObject:
   - component: {fileID: 965196405}
   - component: {fileID: 965196404}
   - component: {fileID: 965196408}
-  - component: {fileID: 965196409}
   - component: {fileID: 965196410}
   m_Layer: 0
   m_Name: Ball
@@ -654,7 +653,7 @@ Transform:
   m_GameObject: {fileID: 965196403}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.31686, y: 2, z: 0.31686}
+  m_LocalPosition: {x: 0.31686, y: 3.28, z: 0.31686}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -687,18 +686,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &965196409
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 965196403}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bae132a5320b41c44be1921fee83615c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlimeSquash
 --- !u!114 &965196410
 MonoBehaviour:
   m_ObjectHideFlags: 0
