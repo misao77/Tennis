@@ -96,14 +96,15 @@ public class SlimeDeformation : MonoBehaviour
     }
 
 
+
     void DeformMesh()
     {
         for (int i = 0; i < originalVertices.Length; i++)
         {
-            // 元の頂点位置を取得
+            // 元の頂点位置
             Vector3 vertex = originalVertices[i];
 
-            // 頂点の高さを0～1に変換
+            // 頂点の高さ（0～1）
             float height = Mathf.InverseLerp(
                 minY,
                 maxY,
@@ -112,17 +113,34 @@ public class SlimeDeformation : MonoBehaviour
 
             // 下側ほど影響を強くする
             float lowerInfluence =
-                1f - Mathf.SmoothStep(0.15f, 0.9f, height);
+                1f - Mathf.SmoothStep(0.1f, 0.85f, height);
+
+            // 中心からの水平距離
+            float distance = new Vector2(
+                vertex.x,
+                vertex.z
+            ).magnitude;
+
+            // 外側ほど影響を強くする
+            float radialInfluence = Mathf.SmoothStep(
+                0.05f,
+                0.45f,
+                distance
+            );
+
+            // 高さと距離を組み合わせた影響度
+            float weight = lowerInfluence * radialInfluence;
 
             // 横方向への広がり
             float expand =
-                1f + 0.9f * squashAmount * lowerInfluence;
+                1f + 1.5f * squashAmount * weight;
 
             vertex.x = originalVertices[i].x * expand;
             vertex.z = originalVertices[i].z * expand;
 
-            // 下端の位置を維持しながら縦方向を圧縮
-            float verticalScale = 1f - 0.35f * squashAmount;
+            // 縦方向への圧縮
+            float verticalScale =
+                1f - 0.35f * squashAmount;
 
             vertex.y = minY +
                 (originalVertices[i].y - minY) * verticalScale;
@@ -137,5 +155,6 @@ public class SlimeDeformation : MonoBehaviour
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
     }
+
 
 }
