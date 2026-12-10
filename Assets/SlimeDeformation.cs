@@ -101,7 +101,6 @@ public class SlimeDeformation : MonoBehaviour
     {
         for (int i = 0; i < originalVertices.Length; i++)
         {
-            // 元の頂点位置
             Vector3 vertex = originalVertices[i];
 
             // 頂点の高さ（0～1）
@@ -128,12 +127,21 @@ public class SlimeDeformation : MonoBehaviour
                 distance
             );
 
+            // 頂点が向いている方向
+            float angle = Mathf.Atan2(vertex.z, vertex.x);
+
+            // 方向によって広がり方を変える
+            float irregularity =
+                1.0f
+                + 0.5f * Mathf.Sin(angle * 3.0f)
+                + 0.3f * Mathf.Sin(angle * 5.0f + 1.2f);
+
             // 高さと距離を組み合わせた影響度
             float weight = lowerInfluence * radialInfluence;
 
-            // 横方向への広がり
+            // 不規則な横方向への広がり
             float expand =
-                1f + 1.5f * squashAmount * weight;
+                1f + 2.0f * squashAmount * weight * irregularity;
 
             vertex.x = originalVertices[i].x * expand;
             vertex.z = originalVertices[i].z * expand;
@@ -145,6 +153,11 @@ public class SlimeDeformation : MonoBehaviour
             vertex.y = minY +
                 (originalVertices[i].y - minY) * verticalScale;
 
+            // 少しだけ高さにも不規則さを加える
+            vertex.y +=
+                0.04f * squashAmount * weight
+                * Mathf.Sin(angle * 4.0f);
+
             modifiedVertices[i] = vertex;
         }
 
@@ -154,7 +167,8 @@ public class SlimeDeformation : MonoBehaviour
         // 法線と境界を再計算
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-    }
 
+        Debug.Log("メッシュ変形中");
+    }
 
 }
