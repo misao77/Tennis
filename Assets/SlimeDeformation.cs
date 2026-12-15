@@ -133,25 +133,48 @@ public class SlimeDeformation : MonoBehaviour
             // 方向によって広がり方を変える
             float irregularity =
                 1.0f
-                + 0.5f * Mathf.Sin(angle * 3.0f)
-                + 0.3f * Mathf.Sin(angle * 5.0f + 1.2f);
+                + 0.45f * Mathf.Sin(angle * 3.0f)
+                + 0.25f * Mathf.Sin(angle * 5.0f + 1.2f);
 
             // 高さと距離を組み合わせた影響度
             float weight = lowerInfluence * radialInfluence;
 
+            // 頂点の位置からノイズを取得
+            float noise = Mathf.PerlinNoise(
+                (vertex.x + 1f) * 4f,
+                (vertex.z + 1f) * 4f
+            );
+
+            // ノイズを0.75～1.25の範囲に変換
+            float noiseInfluence = Mathf.Lerp(
+                0.75f,
+                1.25f,
+                noise
+            );
+
             // 不規則な横方向への広がり
             float expand =
-                1f + 2.0f * squashAmount * weight * irregularity;
+                1f + 5.0f * squashAmount
+                * weight * irregularity * noiseInfluence;
 
             vertex.x = originalVertices[i].x * expand;
             vertex.z = originalVertices[i].z * expand;
 
             // 縦方向への圧縮
-            float verticalScale =
-                1f - 0.35f * squashAmount;
+            float verticalScale = 1f - 0.35f * squashAmount;
 
             vertex.y = minY +
                 (originalVertices[i].y - minY) * verticalScale;
+
+            // ノイズによって頂点を外側・内側に動かす
+            Vector3 normalDirection = originalVertices[i].normalized;
+
+            float bump =
+                (noise - 0.5f) * 0.5f * squashAmount * weight;
+
+            vertex += normalDirection * bump;
+
+            modifiedVertices[i] = vertex;
 
             // 少しだけ高さにも不規則さを加える
             vertex.y +=
