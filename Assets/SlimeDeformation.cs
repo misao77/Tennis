@@ -157,6 +157,8 @@ public class SlimeDeformation : MonoBehaviour
                 1f + 5.0f * squashAmount
                 * weight * irregularity * noiseInfluence;
 
+
+            // 横方向への広がり
             vertex.x = originalVertices[i].x * expand;
             vertex.z = originalVertices[i].z * expand;
 
@@ -166,7 +168,7 @@ public class SlimeDeformation : MonoBehaviour
             vertex.y = minY +
                 (originalVertices[i].y - minY) * verticalScale;
 
-            // ノイズによって頂点を外側・内側に動かす
+            // ノイズによる凹凸
             Vector3 normalDirection = originalVertices[i].normalized;
 
             float bump =
@@ -176,12 +178,6 @@ public class SlimeDeformation : MonoBehaviour
 
             modifiedVertices[i] = vertex;
 
-            // 少しだけ高さにも不規則さを加える
-            vertex.y +=
-                0.04f * squashAmount * weight
-                * Mathf.Sin(angle * 4.0f);
-
-            modifiedVertices[i] = vertex;
         }
 
         // メッシュを更新
