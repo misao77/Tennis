@@ -22,7 +22,7 @@ public class SlimeMetaball : MonoBehaviour
     private float squashAmount = 0f;
     private float squashTimer = 0f;
 
-    public float squashDuration = 0.4f;
+    public float squashDuration = 1.0f;
 
     // 立方体の8頂点
     private readonly Vector3[] cornerOffsets =
@@ -61,6 +61,7 @@ public class SlimeMetaball : MonoBehaviour
 
     void Update()
     {
+        //Debug.Log("スライム動作中");
         elapsedTime += Time.deltaTime;
 
         // 衝突後の変形量を計算
@@ -81,12 +82,21 @@ public class SlimeMetaball : MonoBehaviour
         {
             float angle = i * Mathf.PI * 2f / particleCount;
 
+            // 方向ごとに異なる広がり方
+            float irregularity =
+                1.0f
+                + 0.35f * Mathf.Sin(angle * 3f + 0.4f)
+                + 0.25f * Mathf.Sin(angle * 5f + 1.2f)
+                + 0.15f * Mathf.Sin(angle * 7f + 0.7f);
+
+            // 通常時の半径
             float radius = 0.25f +
                 0.07f * Mathf.Sin(elapsedTime * 1.5f + i * 0.8f);
 
-            // 衝突時に横へ広げる
-            radius *= 1f + squashAmount * 0.8f;
+            // 衝突時に不規則に広げる
+            radius *= 1f + squashAmount * 1.8f * irregularity;
 
+            // 上下の動き
             float y = 0.08f *
                 Mathf.Sin(elapsedTime * 2f + i * 1.3f);
 
