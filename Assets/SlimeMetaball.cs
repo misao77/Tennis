@@ -19,6 +19,15 @@ public class SlimeMetaball : MonoBehaviour
     public float centerMoundHeight = 0.22f;
     public float splatLerpSpeed = 12f;
 
+    [Header("接地補正")]
+    public bool snapToGroundOnSplat = true;
+    public float groundOffset = -0.02f;
+    public float groundSnapSpeed = 18f;
+
+    private float groundY = 0f;
+    private bool hasGroundY = false;
+    private Rigidbody rb;
+
     private struct BlobParticle
     {
         public Vector3 baseOffset;
@@ -61,6 +70,12 @@ public class SlimeMetaball : MonoBehaviour
         { 0, 3, 7, 6 }, { 0, 7, 4, 6 }, { 0, 4, 5, 6 }
     };
 
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
     void Start()
     {
         mesh = new Mesh { name = "Metaball Mesh" };
@@ -80,6 +95,12 @@ public class SlimeMetaball : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
+        if (collision.contactCount > 0)
+        {
+            groundY = collision.GetContact(0).point.y;
+            hasGroundY = true;
+        }
+
         float impact = Mathf.Clamp(collision.relativeVelocity.magnitude / 6f, 0.6f, 1.4f);
         targetSquash = impact;
 
@@ -245,6 +266,28 @@ public class SlimeMetaball : MonoBehaviour
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
+        ApplyGroundSnap();
+    }
+
+    private void ApplyGroundSnap()
+    {
+        if (!snapToGroundOnSplat || !hasSplatted || !hasGroundY) return;
+
+        float currentBottomWorldY = transform.TransformPoint(mesh.bounds.min).y;
+        float targetBottomWorldY = groundY + groundOffset;
+        float deltaY = Mathf.Clamp(targetBottomWorldY - currentBottomWorldY, -0.35f, 0.35f);
+
+        float nextY = transform.position.y + deltaY * Mathf.Clamp01(Time.deltaTime * groundSnapSpeed);
+
+        if (rb != null && !rb.isKinematic)
+        {
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x * 0.2f, 0f, rb.linearVelocity.z * 0.2f);
+            rb.position = new Vector3(rb.position.x, nextY, rb.position.z);
+        }
+        else
+        {
+            transform.position = new Vector3(transform.position.x, nextY, transform.position.z);
+        }
     }
 
     void PolygoniseTetra(Vector3[] pos, float[] val)
