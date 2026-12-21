@@ -533,7 +533,10 @@ MonoBehaviour:
   particleRadius: 0.35
   surfaceThreshold: 1
   gridSize: 0.2
-  squashDuration: 0.4
+  boundsExtent: 2.2
+  splatSpread: 1.35
+  centerMoundHeight: 0.22
+  splatLerpSpeed: 12
 --- !u!23 &529526424
 MeshRenderer:
   m_ObjectHideFlags: 0
