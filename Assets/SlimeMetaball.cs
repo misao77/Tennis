@@ -14,9 +14,9 @@ public class SlimeMetaball : MonoBehaviour
     public float gridSize = 0.14f;
     public float boundsExtent = 2.2f;
 
-    [Header("スプラット（鳥のフン）設定")]
-    public float splatSpread = 1.35f;
-    public float centerMoundHeight = 0.22f;
+    [Header("潰れる設定")]
+    public float splatSpread = 2.3f;
+    public float centerMoundHeight = 0.12f;
     public float splatLerpSpeed = 12f;
 
     [Header("接地補正")]
@@ -196,7 +196,7 @@ public class SlimeMetaball : MonoBehaviour
     float CalculateField(Vector3 position)
     {
         float field = 0f;
-        float yCompress = Mathf.Lerp(1f, 0.42f, squashAmount);
+        float yCompress = Mathf.Lerp(1f, 0.30f, squashAmount);
 
         for (int i = 0; i < particles.Count; i++)
         {
@@ -266,7 +266,64 @@ public class SlimeMetaball : MonoBehaviour
         mesh.SetTriangles(triangles, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
+        // 元の mesh.Clear() 〜 ApplyGroundSnap() の部分をこれに差し替え
+        BuildSmoothMesh();
         ApplyGroundSnap();
+    }
+
+    private void BuildSmoothMesh()
+    {
+        // 1. 近い座標の頂点を同一キーにまとめて頂点インデックスを共有（段差・ハードエッジ軽減）
+        Dictionary<Vector3Int, int> weldMap = new Dictionary<Vector3Int, int>(vertices.Count);
+        List<Vector3> weldedVerts = new List<Vector3>(vertices.Count);
+        List<int> weldedTris = new List<int>(triangles.Count);
+
+        for (int i = 0; i < triangles.Count; i++)
+        {
+            Vector3 v = vertices[triangles[i]];
+            Vector3Int key = new Vector3Int(
+                Mathf.RoundToInt(v.x * 1000f),
+                Mathf.RoundToInt(v.y * 1000f),
+                Mathf.RoundToInt(v.z * 1000f)
+            );
+
+            if (!weldMap.TryGetValue(key, out int newIndex))
+            {
+                newIndex = weldedVerts.Count;
+                weldMap[key] = newIndex;
+                weldedVerts.Add(v);
+            }
+            weldedTris.Add(newIndex);
+        }
+
+        mesh.Clear();
+        mesh.SetVertices(weldedVerts);
+        mesh.SetTriangles(weldedTris, 0);
+
+        // 2. 共有頂点で法線を計算し、さらにスカラー場の勾配を混ぜてヌルっとさせる
+        mesh.RecalculateNormals();
+        Vector3[] normals = mesh.normals;
+        for (int i = 0; i < weldedVerts.Count; i++)
+        {
+            Vector3 gradNormal = ComputeGradientNormal(weldedVerts[i]);
+            if (gradNormal.sqrMagnitude > 0.0001f)
+            {
+                normals[i] = Vector3.Slerp(normals[i], gradNormal, 0.55f).normalized;
+            }
+        }
+        mesh.normals = normals;
+        mesh.RecalculateBounds();
+    }
+
+    private Vector3 ComputeGradientNormal(Vector3 p)
+    {
+        float eps = gridSize * 0.25f;
+        float dx = CalculateField(p + new Vector3(eps, 0f, 0f)) - CalculateField(p - new Vector3(eps, 0f, 0f));
+        float dy = CalculateField(p + new Vector3(0f, eps, 0f)) - CalculateField(p - new Vector3(0f, eps, 0f));
+        float dz = CalculateField(p + new Vector3(0f, 0f, eps)) - CalculateField(p - new Vector3(0f, 0f, eps));
+
+        // スカラー場は外側へ向かうほど値が下がるので、符号を反転して外向き法線にする
+        return new Vector3(-dx, -dy, -dz).normalized;
     }
 
     private void ApplyGroundSnap()
