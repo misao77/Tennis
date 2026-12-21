@@ -85,9 +85,9 @@ public class SlimeMetaball : MonoBehaviour
             // 方向ごとに異なる広がり方
             float irregularity =
                 1.0f
-                + 0.35f * Mathf.Sin(angle * 3f + 0.4f)
-                + 0.25f * Mathf.Sin(angle * 5f + 1.2f)
-                + 0.15f * Mathf.Sin(angle * 7f + 0.7f);
+                + 0.6f * Mathf.Sin(angle * 3f + 0.4f)
+                + 0.4f * Mathf.Sin(angle * 5f + 1.2f)
+                + 0.25f * Mathf.Sin(angle * 7f + 0.7f);
 
             // 通常時の半径
             float radius = 0.25f +
@@ -166,8 +166,8 @@ public class SlimeMetaball : MonoBehaviour
         List<Vector3> vertices = new List<Vector3>();
         List<int> triangles = new List<int>();
 
-        Vector3 min = new Vector3(-1.3f, -1.3f, -1.3f);
-        Vector3 max = new Vector3(1.3f, 1.3f, 1.3f);
+        Vector3 min = new Vector3(-1.8f, -1.8f, -1.8f);
+        Vector3 max = new Vector3(1.8f, 1.8f, 1.8f);
 
         int countX = Mathf.CeilToInt((max.x - min.x) / gridSize);
         int countY = Mathf.CeilToInt((max.y - min.y) / gridSize);
