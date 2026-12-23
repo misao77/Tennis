@@ -16,7 +16,7 @@ public class SlimeMetaball : MonoBehaviour
 
     [Header("潰れる設定")]
     public float splatSpread = 2.3f;
-    public float centerMoundHeight = 0.12f;
+    public float centerMoundHeight = 0.04f;
     public float splatLerpSpeed = 12f;
 
     [Header("接地補正")]
@@ -79,6 +79,9 @@ public class SlimeMetaball : MonoBehaviour
     void Start()
     {
         mesh = new Mesh { name = "Metaball Mesh" };
+
+        // 頂点数が多くても扱えるようにする
+        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
         GetComponent<MeshFilter>().mesh = mesh;
 
         RebuildSplatLayout(seed: Random.Range(0, 100000));
